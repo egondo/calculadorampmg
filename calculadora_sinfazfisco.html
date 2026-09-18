@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impacto Financeiro - Servidor Travado</title>
+    <!-- Incluindo fonte externa para combinar com o design mais moderno -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Cores extraídas/inspiradas no site do Sinfazfisco-MG */
+            --primary-color: #0d2854; /* Azul escuro principal */
+            --secondary-color: #008ebc; /* Azul claro/ciano para destaques */
+            --bg-color: #f8f9fa; /* Fundo geral claro */
+            --form-bg: #ffffff; /* Fundo do formulário */
+            --accent-color: #e6a817; /* Amarelo/Dourado de acento (baseado na logo) */
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-color: #d1d5db;
+            --font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: var(--form-bg);
+            max-width: 850px;
+            width: 100%;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-top: 6px solid var(--secondary-color);
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            color: var(--text-light);
+            margin: 0;
+            font-size: 1em;
+            font-weight: 400;
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            background-color: #fafbfc;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        legend {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            color: var(--primary-color);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: var(--font-family);
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 142, 188, 0.15);
+        }
+
+        /* Estilização específica para os selects de Mês/Ano (Edital) */
+        .select-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .select-group select {
+            flex: 1;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            height: 44px;
+            padding: 0 10px;
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .radio-group label {
+            font-weight: 400;
+            margin-bottom: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+        }
+
+        /* Customização dos botões radio */
+        input[type="radio"] {
+            accent-color: var(--secondary-color);
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 16px 25px;
+            font-size: 1.15em;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:hover {
+            background-color: #d19712; /* Tom mais escuro do amarelo */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-submit:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        .help-text {
+            font-size: 0.8em;
+            color: var(--text-light);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Responsive design */
+        @media (max-width: 650px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h2>Calculadora de Impacto Financeiro</h2>
+        <p class="subtitle">Formulário de Coleta de Dados - Servidor Travado</p>
+    </div>
+
+    <form action="#" method="POST">
+        
+        <!-- 1. DADOS DE CARREIRA -->
+        <fieldset>
+            <legend>1. DADOS DE CARREIRA</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cargo">Cargo:</label>
+                    <select id="cargo" name="cargo" required>
+                        <option value="" disabled selected>[ Selecione o Cargo ]</option>
+                        <option value="agente">Agente</option>
+                        <option value="oficial">Oficial</option>
+                        <option value="analista">Analista</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Jornada de Trabalho:</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="jornada" value="30h" required> 30 Horas</label>
+                        <label><input type="radio" name="jornada" value="35h"> 35 Horas</label>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 2. SITUAÇÃO DO TRAVAMENTO -->
+        <fieldset>
+            <legend>2. SITUAÇÃO DO TRAVAMENTO</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="padrao">Padrão atual travado:</label>
+                    <input type="number" id="padrao" name="padrao" placeholder="Ex: 50" min="1" max="150" required>
+                </div>
+                <div class="form-group">
+                    <label>Edital Gerador do Travamento:</label>
+                    <div class="select-group">
+                        <select id="mes" name="mes" required>
+                            <option value="" disabled selected>Mês</option>
+                            <option value="4">Abril</option>
+                            <option value="10">Outubro</option>
+                        </select>
+                        <select id="ano" name="ano" required>
+                            <option value="" disabled selected>Ano</option>
+                            <!-- Gerado dinamicamente para manter o HTML mais limpo -->
+                            <script>
+                                const anoSelect = document.getElementById('ano');
+                                for(let i = 2016; i <= 2026; i++) {
+                                    anoSelect.innerHTML += `<option value="${i}">${i}</option>`;
+                                }
+                            </script>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 3. EVOLUÇÃO ACADÊMICA -->
+        <fieldset>
+            <legend>3. EVOLUÇÃO ACADÊMICA (PÓS-GRADUAÇÃO)</legend>
+            <div class="form-group">
+                <label for="possui_pos">Possui título de pós-graduação para progressão?</label>
+                <select id="possui_pos" name="possui_pos" onchange="togglePosFields()" required>
+                    <option value="" disabled selected>[ Selecione ]</option>
+                    <option value="sim">Sim</option>
+                    <option value="nao">Não</option>
+                </select>
+            </div>
+            
+            <div id="pos_fields" class="hidden">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="data_pos1">Data de obtenção do 1º Título:</label>
+                        <input type="date" id="data_pos1" name="data_pos1">
+                    </div>
+                    <div class="form-group">
+                        <label for="data_pos2">Data de obtenção do 2º Título [Opcional]:</label>
+                        <input type="date" id="data_pos2" name="data_pos2">
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 4. BASE DE CÁLCULO DO ATS -->
+        <fieldset>
+            <legend>4. BASE DE CÁLCULO DO ATS</legend>
+            <div class="form-group">
+                <label for="data_ingresso">Data de ingresso/entrada no Órgão:</label>
+                <input type="date" id="data_ingresso" name="data_ingresso" required>
+                <span class="help-text">Essencial para o cálculo automático dos adicionais por tempo de serviço.</span>
+            </div>
+        </fieldset>
+
+        <button type="submit" class="btn-submit">Simular Impacto Financeiro</button>
+
+    </form>
+</div>
+
+<script>
+    function togglePosFields() {
+        const select = document.getElementById('possui_pos');
+        const posFields = document.getElementById('pos_fields');
+        const pos1Input = document.getElementById('data_pos1');
+        
+        if (select.value === 'sim') {
+            posFields.classList.remove('hidden');
+            // Animação suave (opcional, pode ser melhorado com CSS, mas apenas tirando a classe hidden já funciona)
+            posFields.style.opacity = 0;
+            setTimeout(() => { posFields.style.transition = 'opacity 0.3s'; posFields.style.opacity = 1; }, 10);
+            pos1Input.required = true;
+        } else {
+            posFields.classList.add('hidden');
+            pos1Input.required = false;
+            // Limpa os campos se ocultados
+            document.getElementById('data_pos1').value = '';
+            document.getElementById('data_pos2').value = '';
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impacto Financeiro - Servidor Travado (DIEESE)</title>
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #f4f6f8;
+            --accent-color: #d9534f;
+            --text-color: #333;
+            --border-color: #ccc;
+            --font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: #e9ecef;
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: #fff;
+            max-width: 800px;
+            width: 100%;
+            padding: 30px 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 25px;
+            background-color: var(--secondary-color);
+        }
+
+        legend {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+            color: #444;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1em;
+            font-family: var(--font-family);
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 51, 102, 0.2);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            height: 40px;
+        }
+
+        .radio-group label {
+            font-weight: normal;
+            margin-bottom: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #002244;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Calculadora de Impacto Financeiro</h2>
+    <p class="subtitle">Formulário de Coleta de Dados - Servidor Travado MPMG</p>
+
+    <form action="#" method="POST">
+        
+        <!-- 1. DADOS DE CARREIRA -->
+        <fieldset>
+            <legend>1. DADOS DE CARREIRA</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cargo">Cargo:</label>
+                    <select id="cargo" name="cargo" required>
+                        <option value="" disabled selected>[ Selecione ]</option>
+                        <option value="agente">Agente do MP</option>
+                        <option value="oficial">Oficial do MP</option>
+                        <option value="analista">Analista do MP</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Jornada:</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="jornada" value="30h" required> 30h</label>
+                        <label><input type="radio" name="jornada" value="35h"> 35h</label>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 2. SITUAÇÃO DO TRAVAMENTO -->
+        <fieldset>
+            <legend>2. SITUAÇÃO DO TRAVAMENTO</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="padrao">Padrão atual travado:</label>
+                    <input type="number" id="padrao" name="padrao" placeholder="Ex: 50" min="1" max="150" required>
+                </div>
+                <div class="form-group">
+                    <label for="mes">Edital :
+                    <select id="mes" name="mes" required>
+                        <option value="4">abril</option>
+                        <option value="10">outubro</option>
+                    </select>
+
+                    <select id="ano" name="ano" required>
+                        <option value="" disabled selected></option>
+                        <option value="2016">2016</option>
+                        <option value="2017">2017</option>
+                        <option value="2018">2018</option>
+                        <option value="2019">2019</option>
+                        <option value="2020">2020</option>
+                        <option value="2021">2021</option>
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2023">2024</option>
+                        <option value="2023">2025</option>
+                    </select>
+                    </label>
+
+                    <!--select id="edital" name="edital" required>
+                        <option value="" disabled selected>[ Selecione o Edital ]</option>
+                        <option value="edital_04_2016">Edital PV - abr/2016</option>
+                        <option value="edital_10_2016">Edital PV - out/2016</option>
+                        <option value="edital_04_2017">Edital PV - abr/2017</option>
+                        <option value="edital_10_2017">Edital PV - out/2017</option>
+                        <option value="edital_04_2018">Edital PV - abr/2018</option>
+                        <option value="edital_10_2018">Edital PV - out/2018</option>
+                        <option value="edital_04_2019">Edital PV - abr/2019</option>
+                        <option value="edital_10_2019">Edital PV - out/2019</option>
+                        <option value="edital_04_2020">Edital PV - abr/2020</option>
+                        <option value="edital_10_2020">Edital PV - out/2020</option>
+                        <option value="edital_04_2021">Edital PV - abr/2021</option>
+                        <option value="edital_10_2021">Edital PV - out/2021</option>
+                        <option value="edital_04_2022">Edital PV - abr/2022</option>
+                        <option value="edital_10_2022">Edital PV - out/2022</option>
+                        <option value="edital_04_2023">Edital PV - abr/2023</option>
+                        <option value="edital_10_2023">Edital PV - out/2023</option>
+                        <option value="edital_04_2024">Edital PV - abr/2024</option>
+                        <option value="edital_10_2024">Edital PV - out/2024</option>
+                        <option value="edital_04_2025">Edital PV - abr/2025</option>
+                        <option value="edital_10_2025">Edital PV - out/2025</option>
+                        <option value="edital_04_2026">Edital PV - abr/2026</option>
+
+                    </select-->
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 3. EVOLUÇÃO ACADÊMICA -->
+        <fieldset>
+            <legend>3. EVOLUÇÃO ACADÊMICA (PÓS-GRADUAÇÃO)</legend>
+            <div class="form-group">
+                <label for="possui_pos">Possui título de pós-graduação para progressão?</label>
+                <select id="possui_pos" name="possui_pos" onchange="togglePosFields()" required>
+                    <option value="" disabled selected>[ Selecione ]</option>
+                    <option value="sim">Sim</option>
+                    <option value="nao">Não</option>
+                </select>
+            </div>
+            
+            <div id="pos_fields" class="hidden">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="data_pos1">Data de obtenção do 1º Título:</label>
+                        <input type="date" id="data_pos1" name="data_pos1">
+                    </div>
+                    <div class="form-group">
+                        <label for="data_pos2">Data de obtenção do 2º Título [Opcional]:</label>
+                        <input type="date" id="data_pos2" name="data_pos2">
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 4. BASE DE CÁLCULO DO ATS -->
+        <fieldset>
+            <legend>4. BASE DE CÁLCULO DO ATS</legend>
+            <div class="form-group">
+                <label for="data_ingresso">Data de ingresso/entrada no MPMG:</label>
+                <input type="date" id="data_ingresso" name="data_ingresso" required>
+            </div>
+        </fieldset>
+
+        <button type="submit" class="btn-submit">Simular Impacto Financeiro</button>
+
+    </form>
+</div>
+
+<script>
+    function togglePosFields() {
+        const select = document.getElementById('possui_pos');
+        const posFields = document.getElementById('pos_fields');
+        const pos1Input = document.getElementById('data_pos1');
+        
+        if (select.value === 'sim') {
+            posFields.classList.remove('hidden');
+            pos1Input.required = true;
+        } else {
+            posFields.classList.add('hidden');
+            pos1Input.required = false;
+            // Limpa os campos se ocultados
+            document.getElementById('data_pos1').value = '';
+            document.getElementById('data_pos2').value = '';
+        }
+    }
+</script>
+
+</body>
+</html>
