@@ -1,0 +1,91 @@
+{
+  "sequencias": {
+    "usuario": 1,
+    "carteira": 1,
+    "operadora": 2,
+    "faixa": 4,
+    "voucher": 0,
+    "viagem": 0,
+    "transacao": 1
+  },
+  "operadoras": [
+    [
+      1,
+      "TOP",
+      "Sao Paulo",
+      "ONIBUS",
+      440,
+      0.082,
+      "TOP-XXXX-XXXX",
+      "S"
+    ],
+    [
+      2,
+      "SPTrans",
+      "Sao Paulo",
+      "ONIBUS",
+      440,
+      0.082,
+      "SP-XXXX-XXXX",
+      "S"
+    ]
+  ],
+  "faixas": [
+    [
+      1,
+      200,
+      200,
+      "S"
+    ],
+    [
+      2,
+      500,
+      500,
+      "S"
+    ],
+    [
+      3,
+      1000,
+      1000,
+      "S"
+    ],
+    [
+      4,
+      2000,
+      2000,
+      "S"
+    ]
+  ],
+  "usuarios": [
+    {
+      "id_usuario": 1,
+      "nome": "Vinicius Pacheco",
+      "email": "vinicius@soulup.com",
+      "cpf": "11144477735",
+      "cidade": "Sao Paulo",
+      "criado_em": "2026-09-19 20:53:13"
+    }
+  ],
+  "carteiras": [
+    {
+      "id_carteira": 1,
+      "id_usuario": 1,
+      "saldo_pontos": 5000,
+      "atualizado_em": "2026-09-19 20:53:13"
+    }
+  ],
+  "vouchers": [],
+  "viagens": [],
+  "transacoes": [
+    {
+      "id_transacao": 1,
+      "id_usuario": 1,
+      "tipo": "CREDITO",
+      "pontos": 5000,
+      "origem": "OUTROS",
+      "id_voucher": null,
+      "descricao": "Saldo inicial mockado (vindo da SoulUp)",
+      "data_transacao": "2026-09-19 20:53:13"
+    }
+  ]
+}

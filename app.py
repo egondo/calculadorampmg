@@ -196,10 +196,11 @@ def get_diferenca_salarial():
     mes = agora.month
 
     ingresso = aux['data_ingresso'].split('-')
+    
     data_ingresso = int(ingresso[0]) * 100 + int(ingresso[1])
     trab = {
         "padrao": int(aux['padrao']), 
-        "anomes_promo": 202204, 
+        "anomes_promo": int(aux['ano']) * 100 + int(aux['mes']), 
         "anomes_atual": ano * 100 + mes, 
         "jornada": int(aux['jornada']), 
         "anomes_ent": data_ingresso
