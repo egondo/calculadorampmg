@@ -178,29 +178,6 @@ def recupera_classe(padrao: int, jornada: int, cargo: str) -> str:
         if padrao <= limites[i]:
             return classes[i]
 
-def progressao_carreira(total_meses, step_inicial=0):
-    """
-    Mostra mes a mes o step do trabalhador.
-    Regra: a cada ano (12 meses) o trabalhador ganha steps:
-        - anos impares (1o, 3o, 5o...) -> avanca 1 step
-        - anos pares   (2o, 4o, 6o...) -> avanca 3 steps
-    O incremento do ano acontece no primeiro mes daquele ano
-    e o step permanece constante ate o fim do ano.
-    """
-    step_atual = step_inicial
-
-    for mes in range(1, total_meses + 1):
-        ano_atual = (mes - 1) // 12 + 1        # em que ano estamos
-        mes_no_ano = (mes - 1) % 12 + 1        # mes dentro do ano (1 a 12)
-
-        # No primeiro mes de cada ano, aplica o incremento
-        if mes_no_ano == 1:
-            incremento = 1 if ano_atual % 2 != 0 else 3
-            step_atual += incremento
-
-        print(f"Mes {mes:3d} | Ano {ano_atual} (mes {mes_no_ano:2d}) | Step: {step_atual}")
-
-    return step_atual
 
 
 @app.route("/api/v1/diferenca_salarial", methods=["POST"])
