@@ -72,8 +72,6 @@ def recupera_salario(padrao: int, anomes: int) -> float:
     return round(indices[padrao] * multiplicador, 2)
 
 
-
-
 def next(anomes: int) -> int:
     ano = anomes // 100
     mes = anomes % 100
@@ -91,76 +89,94 @@ def calculo_diferenca_salarial(trab: dict) -> list:
     delta = 0
     resultado = []
     total = 0
+    quantidade_salto_simples = 0
     while anomes <= trab['anomes_atual']:
-
-        quinq = calculo_quinquenio(anomes_ent, anomes)
+        adicional = calculo_quinquenio(anomes_ent, anomes)
         salario_parado = recupera_salario(padrao_parado, anomes)
         salario_andando = recupera_salario(padrao, anomes)
         diferenca = (salario_andando - salario_parado)
         total += diferenca
-        resultado.append([anomes, padrao, salario_parado, salario_andando, quinq, round(diferenca * 100) * 0.01])
+        resultado.append([anomes, padrao, salario_parado, salario_andando, f"{adicional}%", round(diferenca * 100) * 0.01])
         anomes = next(anomes)
         delta = delta + 1
         if delta % 12 == 0:
-            padrao = padrao + salto(padrao, trab['jornada'])
+            valor_salto = salto(padrao, trab['jornada'], trab['cargo'], quantidade_salto_simples)
+            padrao = padrao + valor_salto
+            if valor_salto == 3:
+                quantidade_salto_simples = 0
 
     print("Total", total)
     return resultado
 
 
 def calculo_quinquenio(anomes_entrada: int, anomes: int) -> int:
+    #calcula o valor em percentual do adicional do servidor, por exemplo, se servidor
+    #tem adicional de 20%, ele retornará 20
+
     mes_ent = anomes_entrada % 100
     ano_ent = anomes_entrada // 100
 
     mes = anomes % 100
     ano = anomes // 100
-    quinq = (ano * 12 + mes + 1 - (ano_ent * 12 + mes_ent)) // 60 
-    #print(anomes_entrada, anomes, (ano * 12 + mes + 1 - (ano_ent * 12 + mes_ent)))
-    return quinq
 
-
-def salto(padrao: int, carga: int) -> int:
-    if carga == 35:
-        salto_triplo = (39, 43, 47, 53, 58, 63, 69, 74, 79)
+    meses_trabalhados = (ano * 12 + mes + 1 - (ano_ent * 12 + mes_ent)) 
+    if anomes_entrada >= 200307:
+        if meses_trabalhados >= 36 and meses_trabalhados < 50:
+            return 6
+        else:
+            return max((meses_trabalhados // 60) * 10, 70)
     else:
-        #ainda nao alterado para a carga 30
-        salto_triplo = (33, 37, 41, 47, 51, 57, 63, 68, 73)
-    
-    if padrao in salto_triplo:
-        return 3
-    return 1
+        return (meses_trabalhados // 60) * 10
 
-def final_carreira(padrao: int, carga: int) -> bool:
-    if carga == 35:
-        final = (36, 50, 66, 85)
+
+def salto(padrao: int, jornada: int, cargo: str, quantidade_salto_simples: int) -> int:
+    classe = recupera_classe(padrao, jornada, cargo)
+    if classe in ('E', 'D'):
+        if quantidade_salto_simples == 1:
+            return 3
+        else:
+            return 1
     else:
-        final = (30, 44, 60, 79)
+        if quantidade_salto_simples == 2:
+            return 3
+        else:
+            return 1 
+
+
+def limites_carreira(padrao: int, jornada: int, cargo: str) -> tuple:
+    if cargo.lower() == 'agente':
+        if jornada == 30:
+            return (30, 44, 60, 79, 92)
+        else:
+            return (36, 50, 66, 85, 98)
+    elif cargo.lower() == 'oficial':
+        if jornada == 30:
+            return (44, 60, 79, 92)
+        else:
+            return (50, 66, 85, 98)
+    else:
+        if jornada == 30:
+            return (60, 79, 92)
+        else:
+            return (66, 85, 98)
+
+
+
+def final_carreira(padrao: int, jornada: int, cargo: str) -> bool:
+    final = limites_carreira(padrao, jornada, cargo)
     return padrao in final
 
-def recupera_classe(padrao: int, carga: int) -> str:
-    if carga == 35:
-        if 21 <= padrao <= 36:
-            return "E"
-        elif padrao <= 50:
-            return "D"
-        elif padrao <= 66:
-            return "C"
-        elif padrao <= 85:
-            return "B"
-        else:
-            return "A"
-    else: 
-        if 21 <= padrao <= 30:
-            return "E"
-        elif padrao <= 44:
-            return "D"
-        elif padrao <= 60:
-            return "C"
-        elif padrao <= 79:
-            return "B"
-        else:
-            return "A"
-
+def recupera_classe(padrao: int, jornada: int, cargo: str) -> str:
+    limites = limites_carreira(padrao, jornada, cargo)
+    if cargo.lower() == 'agente':
+        classes = ('E', 'D', 'C', 'B', 'A')
+    elif cargo.lower() == 'oficial':
+        classes = ('D', 'C', 'B', 'A')
+    else:
+        classes = ('C', 'B', 'A')
+    for i in range(len(limites)):
+        if padrao <= limites[i]:
+            return classes[i]
 
 def progressao_carreira(total_meses, step_inicial=0):
     """
@@ -210,8 +226,25 @@ def get_diferenca_salarial():
     return jsonify(dados), 200
 
 
+
+def teste_recuperacao_classe():
+    cargos = ['agente', 'oficial', 'analista']
+    jornada = 35
+    inicio = [26, 34, 48]
+    for i in range(3):
+        cargo = cargos[i]
+        padrao = inicio[i]
+        while padrao < 92:
+            classe = recupera_classe(padrao, jornada, cargo)
+            print("Padrao", padrao, classe, cargo)
+            padrao = padrao + 1
+
+
+
 if __name__ == "__main__":
     app.run(debug=True)
+
+
     # Exemplo: mostrar 48 meses (4 anos) de progressao
     #progressao_carreira(48, 26)
 
