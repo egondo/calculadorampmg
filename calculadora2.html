@@ -397,7 +397,9 @@
                         <th>Vencimento (R$)</th>
                         <th>Vencimento teórico</th>
                         <th>Quinquênio</th>
-                        <th>Diferença (R$)</th>
+                        <th>Diferença Salarial</th>
+                        <th>Diferença Adicional</th>
+
                     </tr>
                 </thead>
                 <tbody id="tabela_corpo">
@@ -445,8 +447,8 @@
         alert(JSON.stringify(dadosParaEnviar))
         try {
             
-            //const response = await fetch('http://127.0.0.1:5000/api/v1/diferenca_salarial', {
-            const response = await fetch('https://calculadorampmg.onrender.com/api/v1/diferenca_salarial', {
+            const response = await fetch('http://127.0.0.1:5000/api/v1/diferenca_salarial', {
+            //const response = await fetch('https://calculadorampmg.onrender.com/api/v1/diferenca_salarial', {
 
                 method: 'POST',
                 headers: {
@@ -455,15 +457,11 @@
                 body: JSON.stringify(dadosParaEnviar)
             });
 
-            if (!response.ok) throw new Error('Falha ao calcular os dados.');
-
-            // Espera-se que a API retorne algo como: 
-            // [ ["01/2023", "55", "5.000", "500", "500"], ["02/2023", "56", "5.200", "700", "1.200"] ]
+            if (!response.ok) {
+                const erroServidor = await response.json(); 
+                throw new Error(erroServidor.title)
+            }
             const listaDeListas = await response.json(); 
-            
-
-            alert(listaDeListas)
-            // 3. Limpar a tabela atual e preencher com os novos dados
             tabelaCorpo.innerHTML = ''; 
 
             listaDeListas.forEach(linhaDaApi => {
@@ -489,7 +487,7 @@
 
         } catch (error) {
             console.error(error);
-            alert("Ocorreu um erro ao comunicar com o servidor. Tente novamente mais tarde.");
+            alert(error);
         } finally {
             // 6. Restaurar o botão
             btnSubmit.disabled = false;

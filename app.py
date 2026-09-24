@@ -79,33 +79,59 @@ def next(anomes: int) -> int:
     if mes == 13:
         mes = 1
         ano = ano + 1
-    return ano*100 + mes
+    return ano * 100 + mes
+
+def maior_padrao_possivel(padrao: int, jornada: int) -> int:
+    limites = limites_carreira(jornada, 'agente')
+    i = 0
+    while padrao > limites[i]:
+        i = i + 1
+    return limites[i]
+
 
 def calculo_diferenca_salarial(trab: dict) -> list:
     anomes_ent = trab['anomes_ent']
     anomes = trab['anomes_promo']
     padrao_parado = trab['padrao']
     padrao = padrao_parado + 1
+
+    maior_padrao = maior_padrao_possivel(padrao, trab['jornada'])
+    
+    print(f"Maior padrao que ele pode atingir {maior_padrao}")
+
     delta = 0
     resultado = []
     total = 0
     quantidade_salto_simples = 0
     while anomes <= trab['anomes_atual']:
+        #aplica reajuste de salto no momento 
+        fez_pos = False
+        if anomes in trab['data_pos']:
+            padrao = min(padrao + 3, maior_padrao)
+            fez_pos = True
+
         adicional = calculo_quinquenio(anomes_ent, anomes)
         salario_parado = recupera_salario(padrao_parado, anomes)
         salario_andando = recupera_salario(padrao, anomes)
+        
         diferenca = (salario_andando - salario_parado)
-        total += diferenca
-        resultado.append([anomes, padrao, salario_parado, salario_andando, f"{adicional}%", round(diferenca * 100) * 0.01])
+        diferenca_adicional = round(diferenca * adicional) / 100.0
+        
+        total = total + diferenca + diferenca_adicional
+
+        resultado.append([anomes, padrao if not fez_pos else str(padrao) + '*', salario_parado, salario_andando, f"{adicional}%", round(diferenca * 100) * 0.01, diferenca_adicional])
         anomes = next(anomes)
         delta = delta + 1
         if delta % 12 == 0:
-            valor_salto = salto(padrao, trab['jornada'], trab['cargo'], quantidade_salto_simples)
-            padrao = padrao + valor_salto
+            #print(quantidade_salto_simples)
+            valor_salto = salto(trab, quantidade_salto_simples)
+            padrao = min(padrao + valor_salto, maior_padrao)
             if valor_salto == 3:
                 quantidade_salto_simples = 0
+            else:
+                quantidade_salto_simples = quantidade_salto_simples + 1
 
-    print("Total", total)
+    resultado.append([None, None, None, None, None, 'Total', round(total, 2)])
     return resultado
 
 
@@ -124,13 +150,13 @@ def calculo_quinquenio(anomes_entrada: int, anomes: int) -> int:
         if meses_trabalhados >= 36 and meses_trabalhados < 50:
             return 6
         else:
-            return max((meses_trabalhados // 60) * 10, 70)
+            return min((meses_trabalhados // 60) * 10, 70)
     else:
         return (meses_trabalhados // 60) * 10
 
 
-def salto(padrao: int, jornada: int, cargo: str, quantidade_salto_simples: int) -> int:
-    classe = recupera_classe(padrao, jornada, cargo)
+def salto(trab: dict, quantidade_salto_simples: int) -> int:
+    classe = recupera_classe(trab)
     if classe in ('E', 'D'):
         if quantidade_salto_simples == 1:
             return 3
@@ -143,7 +169,7 @@ def salto(padrao: int, jornada: int, cargo: str, quantidade_salto_simples: int) 
             return 1 
 
 
-def limites_carreira(padrao: int, jornada: int, cargo: str) -> tuple:
+def limites_carreira(jornada: int, cargo: str) -> tuple:
     if cargo.lower() == 'agente':
         if jornada == 30:
             return (30, 44, 60, 79, 92)
@@ -161,22 +187,53 @@ def limites_carreira(padrao: int, jornada: int, cargo: str) -> tuple:
             return (66, 85, 98)
 
 
+def final_carreira(trab: dict) -> bool:
+    final = limites_carreira(trab['jornada'], trab['cargo'])
+    return trab['padrao'] in final
 
-def final_carreira(padrao: int, jornada: int, cargo: str) -> bool:
-    final = limites_carreira(padrao, jornada, cargo)
-    return padrao in final
-
-def recupera_classe(padrao: int, jornada: int, cargo: str) -> str:
-    limites = limites_carreira(padrao, jornada, cargo)
+def recupera_classe(trab: dict) -> str:
+    cargo = trab['cargo']
+    limites = limites_carreira(trab['jornada'], cargo)
     if cargo.lower() == 'agente':
         classes = ('E', 'D', 'C', 'B', 'A')
     elif cargo.lower() == 'oficial':
         classes = ('D', 'C', 'B', 'A')
     else:
         classes = ('C', 'B', 'A')
+    padrao = trab['padrao']
     for i in range(len(limites)):
         if padrao <= limites[i]:
             return classes[i]
+
+#esta funcao transforma o json recebido em um dicionario
+#que representa o servidor
+def gera_servidor(dado: dict) -> dict:
+    agora = datetime.now()
+    ano = agora.year
+    mes = agora.month - 1
+
+    ingresso = dado['data_ingresso'].split('-')
+    
+    data_ingresso = int(ingresso[0]) * 100 + int(ingresso[1])
+    trab = {
+        "padrao": int(dado['padrao']), 
+        "anomes_promo": int(dado['ano']) * 100 + int(dado['mes']), 
+        "anomes_atual": ano * 100 + mes, 
+        "jornada": int(dado['jornada']), 
+        "anomes_ent": data_ingresso,
+        "cargo": dado['cargo'],
+        "data_pos": []
+    }
+    try:
+        possui_pos = dado['possui_pos']
+        if possui_pos == 'sim':
+            data_pos = dado['data_pos1'].split('-')
+            trab['data_pos'].append(int(data_pos[0]) * 100 + int(data_pos[1]))
+            data_pos = dado['data_pos2'].split('-')
+            trab['data_pos'].append(int(data_pos[0]) * 100 + int(data_pos[1]))
+    except Exception as erro:
+        print(erro)
+    return trab
 
 
 
@@ -184,35 +241,27 @@ def recupera_classe(padrao: int, jornada: int, cargo: str) -> str:
 @cross_origin()
 def get_diferenca_salarial():
     aux = request.json
-    agora = datetime.now()
-    ano = agora.year
-    mes = agora.month
-
-    ingresso = aux['data_ingresso'].split('-')
-    
-    data_ingresso = int(ingresso[0]) * 100 + int(ingresso[1])
-    trab = {
-        "padrao": int(aux['padrao']), 
-        "anomes_promo": int(aux['ano']) * 100 + int(aux['mes']), 
-        "anomes_atual": ano * 100 + mes, 
-        "jornada": int(aux['jornada']), 
-        "anomes_ent": data_ingresso
-    }
-    #print(trab)
-    dados = calculo_diferenca_salarial(trab)
-    return jsonify(dados), 200
-
+    trab = gera_servidor(aux)
+    if final_carreira(trab):
+        print(trab)
+        dados = calculo_diferenca_salarial(trab)
+        return jsonify(dados), 200
+    else:
+        msg = {"title": f"Servidor não está no limite da classe - padrão:{trab['padrao']}",
+                "status_code": 400 
+            }
+        return jsonify(msg), 400 
 
 
 def teste_recuperacao_classe():
     cargos = ['agente', 'oficial', 'analista']
-    jornada = 35
     inicio = [26, 34, 48]
     for i in range(3):
         cargo = cargos[i]
         padrao = inicio[i]
+        trab = {'cargo': cargo, 'padrao': padrao, 'jornada': 35}
         while padrao < 92:
-            classe = recupera_classe(padrao, jornada, cargo)
+            classe = recupera_classe(trab)
             print("Padrao", padrao, classe, cargo)
             padrao = padrao + 1
 
