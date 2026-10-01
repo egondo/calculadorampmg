@@ -82,6 +82,11 @@ def next(anomes: int) -> int:
     return ano * 100 + mes
 
 def maior_padrao_possivel(padrao: int, jornada: int) -> int:
+    if jornada == 35:
+        return 85
+    else:
+        return 79
+
     limites = limites_carreira(jornada, 'agente')
     i = 0
     while padrao > limites[i]:
@@ -97,7 +102,7 @@ def calculo_diferenca_salarial(trab: dict) -> list:
 
     maior_padrao = maior_padrao_possivel(padrao, trab['jornada'])
     
-    print(f"Maior padrao que ele pode atingir {maior_padrao}")
+    #print(f"Maior padrao que ele pode atingir {maior_padrao}")
 
     delta = 0
     resultado = []
@@ -107,7 +112,7 @@ def calculo_diferenca_salarial(trab: dict) -> list:
         #aplica reajuste de salto no momento 
         fez_pos = False
         if anomes in trab['data_pos']:
-            padrao = min(padrao + 3, maior_padrao)
+            padrao = padrao + 3
             fez_pos = True
 
         adicional = calculo_quinquenio(anomes_ent, anomes)
@@ -124,12 +129,13 @@ def calculo_diferenca_salarial(trab: dict) -> list:
         delta = delta + 1
         if delta % 12 == 0:
             #print(quantidade_salto_simples)
-            valor_salto = salto(trab, quantidade_salto_simples)
+            valor_salto = salto(trab, quantidade_salto_simples, padrao)
             padrao = min(padrao + valor_salto, maior_padrao)
             if valor_salto == 3:
                 quantidade_salto_simples = 0
             else:
                 quantidade_salto_simples = quantidade_salto_simples + 1
+            
 
     resultado.append([None, None, None, None, None, 'Total', round(total, 2)])
     return resultado
@@ -155,10 +161,21 @@ def calculo_quinquenio(anomes_entrada: int, anomes: int) -> int:
         return (meses_trabalhados // 60) * 10
 
 
-def salto(trab: dict, quantidade_salto_simples: int) -> int:
+def salto(trab: dict, quantidade_salto_simples: int, padrao: int) -> int:
+    if (padrao >= 82 and trab['jornada'] == 35) or (padrao >= 76 and trab['jornada'] == 30):
+        return 1
+    elif trab['cargo'] == 'agente' and trab['jornada'] == 35 and padrao == 49:
+        return 1
+    
+    elif trab['cargo'] == 'agente' and trab['jornada'] == 30 and padrao == 43:
+        return 1
+
+    #elif trab['jornada'] == 35 and padrao == 69:
+    #    return 3
+
     classe = recupera_classe(trab)
     if classe in ('E', 'D'):
-        if quantidade_salto_simples == 1:
+        if quantidade_salto_simples == 2:
             return 3
         else:
             return 1
