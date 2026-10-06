@@ -5,7 +5,7 @@ from datetime import datetime
 
 
 app = Flask(__name__)
-CORS(app, origins="http://127.0.0.1:5000")
+CORS(app)
 
 multiplicadores = {
     202505: {"MP_01_44": 1809.98, "MP_45_60": 1780.54, "MP_61_79": 1753.56, "MP_80_90": 1711.89, "MP_91_98": 1650.96},
