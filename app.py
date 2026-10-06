@@ -81,17 +81,26 @@ def next(anomes: int) -> int:
         ano = ano + 1
     return ano * 100 + mes
 
-def maior_padrao_possivel(padrao: int, jornada: int) -> int:
+
+def maior_padrao_possivel(padrao: int, jornada: int) -> tuple:
     if jornada == 35:
-        return 85
+        teto = 85
     else:
-        return 79
+        teto = 79
 
     limites = limites_carreira(jornada, 'agente')
     i = 0
     while padrao > limites[i]:
         i = i + 1
-    return limites[i]
+    return (limites[i], teto)
+
+def formatar_moeda_br(numero: float) -> str:
+    """
+    Formata um número real utilizando ponto para milhar e vírgula para decimal.
+    """
+    # Formata no padrão americano (ex: 1,234,567.89)
+    formato_americano = f"{numero:,.2f}"
+    return formato_americano.translate(str.maketrans(',.', '.,'))
 
 
 def calculo_diferenca_salarial(trab: dict) -> list:
@@ -100,9 +109,12 @@ def calculo_diferenca_salarial(trab: dict) -> list:
     padrao_parado = trab['padrao']
     padrao = padrao_parado + 1
 
-    maior_padrao = maior_padrao_possivel(padrao, trab['jornada'])
+    tetos = maior_padrao_possivel(padrao, trab['jornada'])
+    maior_padrao = tetos[1]
+    maior_padrao_intermed = tetos[0]
+    limitou = False
     
-    #print(f"Maior padrao que ele pode atingir {maior_padrao}")
+    print(f"Maior padrao que ele pode atingir {maior_padrao}")
 
     delta = 0
     resultado = []
@@ -113,6 +125,9 @@ def calculo_diferenca_salarial(trab: dict) -> list:
         fez_pos = False
         if anomes in trab['data_pos']:
             padrao = padrao + 3
+            if padrao > maior_padrao_intermed and not limitou:
+                limitou = True
+                padrao = maior_padrao_intermed + 1
             fez_pos = True
 
         adicional = calculo_quinquenio(anomes_ent, anomes)
@@ -124,20 +139,24 @@ def calculo_diferenca_salarial(trab: dict) -> list:
         
         total = total + diferenca + diferenca_adicional
 
-        resultado.append([anomes, padrao if not fez_pos else str(padrao) + '*', salario_parado, salario_andando, f"{adicional}%", round(diferenca * 100) * 0.01, diferenca_adicional])
+        resultado.append([anomes, padrao if not fez_pos else str(padrao) + '*', formatar_moeda_br(salario_parado), formatar_moeda_br(salario_andando), f"{adicional}%", formatar_moeda_br(diferenca), formatar_moeda_br(diferenca_adicional)])
         anomes = next(anomes)
         delta = delta + 1
         if delta % 12 == 0:
             #print(quantidade_salto_simples)
             valor_salto = salto(trab, quantidade_salto_simples, padrao)
             padrao = min(padrao + valor_salto, maior_padrao)
+            if padrao > maior_padrao_intermed and not limitou:
+                padrao = maior_padrao_intermed + 1
+                limitou = True
+
             if valor_salto == 3:
                 quantidade_salto_simples = 0
             else:
                 quantidade_salto_simples = quantidade_salto_simples + 1
             
 
-    resultado.append([None, None, None, None, None, 'Total', round(total, 2)])
+    resultado.append([None, None, None, None, None, 'Total', formatar_moeda_br(total)])
     return resultado
 
 
@@ -245,9 +264,14 @@ def gera_servidor(dado: dict) -> dict:
         possui_pos = dado['possui_pos']
         if possui_pos == 'sim':
             data_pos = dado['data_pos1'].split('-')
-            trab['data_pos'].append(int(data_pos[0]) * 100 + int(data_pos[1]))
+            aux = next(int(data_pos[0]) * 100 + int(data_pos[1]))
+            trab['data_pos'].append(aux)
+
             data_pos = dado['data_pos2'].split('-')
-            trab['data_pos'].append(int(data_pos[0]) * 100 + int(data_pos[1]))
+            aux = next(int(data_pos[0]) * 100 + int(data_pos[1]))
+            trab['data_pos'].append(aux)
+
+
     except Exception as erro:
         print(erro)
     return trab
