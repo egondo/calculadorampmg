@@ -128,6 +128,7 @@ def calculo_diferenca_salarial(trab: dict) -> list:
             if padrao > maior_padrao_intermed and not limitou:
                 limitou = True
                 padrao = maior_padrao_intermed + 1
+                quantidade_salto_simples = 0
             fez_pos = True
 
         adicional = calculo_quinquenio(anomes_ent, anomes)
@@ -145,15 +146,18 @@ def calculo_diferenca_salarial(trab: dict) -> list:
         if delta % 12 == 0:
             #print(quantidade_salto_simples)
             valor_salto = salto(trab, quantidade_salto_simples, padrao)
-            padrao = min(padrao + valor_salto, maior_padrao)
-            if padrao > maior_padrao_intermed and not limitou:
-                padrao = maior_padrao_intermed + 1
-                limitou = True
 
             if valor_salto == 3:
                 quantidade_salto_simples = 0
             else:
                 quantidade_salto_simples = quantidade_salto_simples + 1
+
+            padrao = min(padrao + valor_salto, maior_padrao)
+            if padrao > maior_padrao_intermed and not limitou:
+                padrao = maior_padrao_intermed + 1
+                limitou = True
+                quantidade_salto_simples = 0
+
             
 
     resultado.append([None, None, None, None, None, 'Total', formatar_moeda_br(total)])
