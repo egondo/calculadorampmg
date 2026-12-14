@@ -282,10 +282,12 @@
 <body>
 
 <div class="container">
-    <div class="header-section">
+        <div class="header-section">
         <h2>Calculadora de Impacto Financeiro</h2>
-        <p class="subtitle">Formulário de Coleta de Dados - Servidor Travado</p>
+        <p class="subtitle">Formulário de Coleta de Dados <br/>
+        Servidor Aprovado no Processo Classificatório de Promoção Vertical</p>
     </div>
+
 
     <!-- O formulário agora tem um ID para facilitar a manipulação via JavaScript -->
     <form id="calcForm">
@@ -309,6 +311,19 @@
                         <label><input type="radio" name="jornada" value="30" checked required> 30 Horas</label>
                         <label><input type="radio" name="jornada" value="35"> 35 Horas</label>
                     </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="padrao">MAMP</label>
+                    <input type="text" id="mamp" name="mamp" inputmode="numeric" minlength="6" pattern="\d{6}" maxlength="6" oninput="this.value = this.value.replace(/\D/g, '')" required/>
+                    <span class="help-text">matrícula com exatamente 6 dígitos</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="data_ingresso">Data de ingresso/entrada no Órgão:</label>
+                    <input type="date" id="data_ingresso" name="data_ingresso" required/>
+                    <span class="help-text">Essencial para o cálculo automático dos adicionais por tempo de serviço.</span>
                 </div>
             </div>
         </fieldset>
@@ -348,7 +363,8 @@
         <fieldset>
             <legend>3. EVOLUÇÃO ACADÊMICA (PÓS-GRADUAÇÃO)</legend>
             <div class="form-group">
-                <label for="possui_pos">Possui título de pós-graduação para progressão?</label>
+                <label for="possui_pos"> Obteve títulos de pós-graduação durante esse período de travamento que poderiam ter
+sido aproveitados?</label>
                 <select id="possui_pos" name="possui_pos" onchange="togglePosFields()" required>
                     <option value="" disabled selected>[ Selecione ]</option>
                     <option value="sim">Sim</option>
@@ -359,18 +375,18 @@
             <div id="pos_fields" class="hidden">
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="data_pos1">Data de obtenção do 1º Título:</label>
+                        <label for="data_pos1">Data de obtenção do 1º Título não apresentado:</label>
                         <input type="date" id="data_pos1" name="data_pos1">
                     </div>
                     <div class="form-group">
-                        <label for="data_pos2">Data de obtenção do 2º Título [Opcional]:</label>
+                        <label for="data_pos2">Data de obtenção do 2º Título não apresentado:</label>
                         <input type="date" id="data_pos2" name="data_pos2">
                     </div>
                 </div>
             </div>
         </fieldset>
 
-        <!-- 4. BASE DE CÁLCULO DO ATS -->
+        <!-- 4. BASE DE CÁLCULO DO ATS
         <fieldset>
             <legend>4. BASE DE CÁLCULO DO ATS</legend>
             <div class="form-group">
@@ -379,7 +395,7 @@
                 <span class="help-text">Essencial para o cálculo automático dos adicionais por tempo de serviço.</span>
             </div>
         </fieldset>
-
+    -->
         <button type="submit" id="btnSubmit" class="btn-submit">Simular Impacto Financeiro</button>
 
     </form>
@@ -447,8 +463,8 @@
         //alert(JSON.stringify(dadosParaEnviar))
         try {
             
-            //const response = await fetch('http://127.0.0.1:5000/api/v1/diferenca_salarial', {
-            const response = await fetch('https://calculadorampmg.onrender.com/api/v1/diferenca_salarial', {
+            const response = await fetch('http://127.0.0.1:5000/api/v1/diferenca_salarial', {
+            //const response = await fetch('https://calculadorampmg.onrender.com/api/v1/diferenca_salarial', {
 
                 method: 'POST',
                 headers: {

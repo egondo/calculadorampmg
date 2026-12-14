@@ -114,7 +114,7 @@ def calculo_diferenca_salarial(trab: dict) -> list:
     maior_padrao_intermed = tetos[0]
     limitou = False
     
-    print(f"Maior padrao que ele pode atingir {maior_padrao}")
+    #print(f"Maior padrao que ele pode atingir {maior_padrao}")
 
     delta = 0
     resultado = []
@@ -175,8 +175,10 @@ def calculo_quinquenio(anomes_entrada: int, anomes: int) -> int:
     ano = anomes // 100
 
     meses_trabalhados = (ano * 12 + mes + 1 - (ano_ent * 12 + mes_ent)) 
+    #print(f"Meses trabalhados: {meses_trabalhados}")
+
     if anomes_entrada >= 200307:
-        if meses_trabalhados >= 36 and meses_trabalhados < 50:
+        if meses_trabalhados >= 36 and meses_trabalhados < 60:
             return 6
         else:
             return min((meses_trabalhados // 60) * 10, 70)
@@ -245,9 +247,27 @@ def recupera_classe(trab: dict) -> str:
         if padrao <= limites[i]:
             return classes[i]
 
+def diferenca_tempo(anofinal: int, mesfinal: int, anoini: int, mesini: int) -> str:
+    total_meses = (anofinal * 12 + mesfinal) - (anoini * 12 + mesini)
+    
+    if total_meses <= 0:
+        return "0 meses"
+    
+    anos, meses = divmod(total_meses, 12)
+    
+    partes = []
+    if anos > 0:
+        partes.append(f"{anos} {'ano' if anos == 1 else 'anos'}")
+    if meses > 0:
+        partes.append(f"{meses} {'mês' if meses == 1 else 'meses'}")
+        
+    return " e ".join(partes)
+
+
 #esta funcao transforma o json recebido em um dicionario
 #que representa o servidor
 def gera_servidor(dado: dict) -> dict:
+    print("DADO: ", dado)
     agora = datetime.now()
     ano = agora.year
     mes = agora.month - 1
@@ -255,6 +275,9 @@ def gera_servidor(dado: dict) -> dict:
     ingresso = dado['data_ingresso'].split('-')
     
     data_ingresso = int(ingresso[0]) * 100 + int(ingresso[1])
+
+    tempo_sem_promocao = diferenca_tempo(ano, mes + 1, int(dado['ano']), int(dado['mes']))
+
     trab = {
         "padrao": int(dado['padrao']), 
         "anomes_promo": int(dado['ano']) * 100 + int(dado['mes']), 
@@ -262,7 +285,10 @@ def gera_servidor(dado: dict) -> dict:
         "jornada": int(dado['jornada']), 
         "anomes_ent": data_ingresso,
         "cargo": dado['cargo'],
-        "data_pos": []
+        "data_pos": [],
+        "mamp": dado['mamp'],
+        "tempo_promo": tempo_sem_promocao,
+        "ingresso": dado['data_ingresso']
     }
     try:
         possui_pos = dado['possui_pos']
@@ -290,7 +316,8 @@ def get_diferenca_salarial():
     if final_carreira(trab):
         print(trab)
         dados = calculo_diferenca_salarial(trab)
-        return jsonify(dados), 200
+        resp = {"trab": trab, "dados": dados}
+        return jsonify(resp), 200
     else:
         msg = {"title": f"Servidor não está no limite da classe - padrão:{trab['padrao']}",
                 "status_code": 400 

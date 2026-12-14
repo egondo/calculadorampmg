@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impacto Financeiro - Servidor Travado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d2854;
+            --secondary-color: #008ebc;
+            --bg-color: #f8f9fa;
+            --form-bg: #ffffff;
+            --accent-color: #e6a817;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-color: #d1d5db;
+            --font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: var(--form-bg);
+            max-width: 850px;
+            width: 100%;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-top: 6px solid var(--secondary-color);
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            color: var(--text-light);
+            margin: 0;
+            font-size: 1em;
+            font-weight: 400;
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            background-color: #fafbfc;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        legend {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            color: var(--primary-color);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: var(--font-family);
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 142, 188, 0.15);
+        }
+
+        .select-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .select-group select {
+            flex: 1;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            height: 44px;
+            padding: 0 10px;
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .radio-group label {
+            font-weight: 400;
+            margin-bottom: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+        }
+
+        input[type="radio"] {
+            accent-color: var(--secondary-color);
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 16px 25px;
+            font-size: 1.15em;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: #d19712; 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        .help-text {
+            font-size: 0.8em;
+            color: var(--text-light);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .sub-panel {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border-color);
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* --- ESTILOS DA TABELA DE RESULTADOS --- */
+        #resultado_container {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px dashed var(--border-color);
+            animation: fadeIn 0.5s ease;
+        }
+
+        #resultado_container h3 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .styled-table thead tr {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            text-align: left;
+        }
+
+        .styled-table th,
+        .styled-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dddddd;
+        }
+
+        .styled-table tbody tr {
+            background-color: #ffffff;
+            transition: background-color 0.2s ease;
+        }
+
+        .styled-table tbody tr:nth-of-type(even) {
+            background-color: #f3f8fb;
+        }
+
+        .styled-table tbody tr:hover {
+            background-color: #e5f1f8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 650px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h2>Calculadora de Impacto Financeiro</h2>
+        <p class="subtitle">Formulário de Coleta de Dados <br/>
+        Servidor Aprovado no Processo Classificatório de Promoção Vertical</p>
+    </div>
+
+    <form id="calcForm">
+        
+        <!-- 1. DADOS FUNCIONAIS -->
+        <fieldset>
+            <legend>1. DADOS FUNCIONAIS</legend>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cargo">Cargo:</label>
+                    <select id="cargo" name="cargo" required>
+                        <option value="" disabled>[ Selecione o Cargo ]</option>
+                        <option value="agente">Agente</option>
+                        <option selected value="oficial">Oficial</option>
+                        <option value="analista">Analista</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Jornada de Trabalho:</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="jornada" value="30" checked required> 30 Horas</label>
+                        <label><input type="radio" name="jornada" value="35"> 35 Horas</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="mamp">MAMP:</label>
+                    <input type="text" id="mamp" name="mamp" inputmode="numeric" minlength="6" pattern="\d{6}" maxlength="6" oninput="this.value = this.value.replace(/\D/g, '')" title="A matrícula deve conter exatamente 6 dígitos" required/>
+                    <span class="help-text">Matrícula com exatamente 6 dígitos</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="data_ingresso">Data de ingresso/entrada no Órgão:</label>
+                    <input type="date" id="data_ingresso" name="data_ingresso" required/>
+                    <span class="help-text">Essencial para o cálculo automático dos adicionais por tempo de serviço.</span>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 2. PROMOÇÃO VERTICAL - DADOS DA APROVAÇÃO NO PROCESSO CLASSIFICATÓRIO -->
+        <fieldset>
+            <legend>2. PROMOÇÃO VERTICAL - DADOS DA APROVAÇÃO NO PROCESSO CLASSIFICATÓRIO</legend>
+            
+            <div class="form-group">
+                <label for="atualmente_travado">Atualmente encontra-se travado(a) na carreira, ou seja, encontra-se no último padrão da classe e consta de lista de anterioridade?</label>
+                <select id="atualmente_travado" name="atualmente_travado" onchange="toggleTravamentoFields()" required>
+                    <option value="sim" selected>Sim (Atualmente travado)</option>
+                    <option value="nao">Não (Estive travado, mas já fui promovido/destravei)</option>
+                </select>
+            </div>
+
+            <!-- CAMINHO A: RESPOSTA AFIRMATIVA (ATUALMENTE TRAVADO) -->
+            <div id="campos_travado_atual" class="sub-panel">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="padrao">Padrão atual travado:</label>
+                        <input type="number" id="padrao" name="padrao" value="35" placeholder="Ex: 50" min="1" max="150" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Edital Gerador do Travamento:</label>
+                        <div class="select-group">
+                            <select id="mes" name="mes" required>
+                                <option value="" disabled>Mês</option>
+                                <option selected value="4">Abril</option>
+                                <option value="10">Outubro</option>
+                            </select>
+                            <select id="ano" name="ano" required>
+                                <option value="" disabled>Ano</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAMINHO B: RESPOSTA NEGATIVA (JÁ DESTRAVOU - NOVA CALCULADORA) -->
+            <div id="campos_travado_anterior" class="sub-panel hidden">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="data_lista_anterioridade">Data de ingresso na lista de anterioridade:</label>
+                        <input type="date" id="data_lista_anterioridade" name="data_lista_anterioridade" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="data_ultimo_padrao">Data de progressão para o último padrão da classe:</label>
+                        <input type="date" id="data_ultimo_padrao" name="data_ultimo_padrao" disabled>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Edital da Promoção Vertical no qual foi promovido(a) (quando destravou):</label>
+                    <div class="select-group">
+                        <select id="mes_destravamento" name="mes_destravamento" disabled>
+                            <option value="" disabled selected>Mês do Edital</option>
+                            <option value="4">Abril</option>
+                            <option value="10">Outubro</option>
+                        </select>
+                        <select id="ano_destravamento" name="ano_destravamento" disabled>
+                            <option value="" disabled selected>Ano do Edital</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- 3. EVOLUÇÃO ACADÊMICA -->
+        <fieldset>
+            <legend>3. PROGRESSÃO POR CONCLUSÃO DE CURSO DE PÓS-GRADUAÇÃO</legend>
+            <div class="form-group">
+                <label for="possui_pos">Obteve títulos de pós-graduação durante esse período de travamento que poderiam ter sido aproveitados? <span class="help-text">(Limitado a 02 PGs, podendo ser Lato ou Stricto Sensu)</span></label>
+                <select id="possui_pos" name="possui_pos" onchange="togglePosFields()" required>
+                    <option value="" disabled>[ Selecione ]</option>
+                    <option value="sim">Sim</option>
+                    <option selected value="nao">Não</option>
+                </select>
+            </div>
+            
+            <div id="pos_fields" class="hidden">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="data_pos1">Data de obtenção do 1º Título não apresentado:</label>
+                        <input type="date" id="data_pos1" name="data_pos1" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="data_pos2">Data de obtenção do 2º Título não apresentado:</label>
+                        <input type="date" id="data_pos2" name="data_pos2" disabled>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <button type="submit" id="btnSubmit" class="btn-submit">Simular Impacto Financeiro</button>
+
+    </form>
+
+<!-- AREA DE RESULTADOS (INICIALMENTE OCULTA) -->
+    <div id="resultado_container" class="hidden">
+        
+        <div class="resultado-header">
+            <h3>Resultado da Simulação</h2>
+        </div>
+
+        <!-- QUADRO DE CONFERÊNCIA DOS DADOS INFORMADOS -->
+        <div class="resumo-box">
+            <div class="resumo-box-title">
+                <span>📋 Conferência dos Dados Informados</span>
+                <span class="resumo-timestamp" id="resumo_data_emissao"></span>
+            </div>
+            <div class="resumo-grid" id="resumo_grid_conteudo">
+                <!-- Preenchido dinamicamente via JavaScript -->
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>Mês/Ano</th>
+                        <th>Padrão Devido</th>
+                        <th>Vencimento (R$)</th>
+                        <th>Vencimento teórico</th>
+                        <th>Quinquênio/ADE</th>
+                        <th>Diferença Salarial</th>
+                        <th>Diferença Adicional</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela_corpo">
+                    <!-- As linhas serão inseridas aqui via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Popula os selects de ano (2016 a 2026) sem duplicar opções
+    function popularSelectAnos(elementId, anoPadrao = null) {
+        const select = document.getElementById(elementId)
+        for (let i = 2016; i <= 2026; i++) {
+            const option = document.createElement('option')
+            option.value = i
+            option.textContent = i
+            if (anoPadrao && i === anoPadrao) {
+                option.selected = true
+            }
+            select.appendChild(option)
+        }
+    }
+
+    popularSelectAnos('ano')
+    popularSelectAnos('ano_destravamento')
+
+    // Alterna entre "Atualmente travado (Sim)" e "Já destravou (Não)"
+    function toggleTravamentoFields() {
+        const isTravado = document.getElementById('atualmente_travado').value === 'sim'
+        
+        const panelAtual = document.getElementById('campos_travado_atual')
+        const inputsAtual = panelAtual.querySelectorAll('input, select')
+        
+        const panelAnterior = document.getElementById('campos_travado_anterior')
+        const inputsAnterior = panelAnterior.querySelectorAll('input, select')
+
+        if (isTravado) {
+            panelAtual.classList.remove('hidden')
+            inputsAtual.forEach(el => {
+                el.disabled = false
+                el.required = true
+            });
+
+            panelAnterior.classList.add('hidden')
+            inputsAnterior.forEach(el => {
+                el.disabled = true
+                el.required = false
+                el.value = ''
+            });
+        } else {
+            panelAtual.classList.add('hidden');
+            inputsAtual.forEach(el => {
+                el.disabled = true
+                el.required = false
+            });
+
+            panelAnterior.classList.remove('hidden');
+            inputsAnterior.forEach(el => {
+                el.disabled = false
+                el.required = true
+            })
+        }
+    }
+
+    // Função para exibir/ocultar campos de pós-graduação
+    function togglePosFields() {
+        const select = document.getElementById('possui_pos')
+        const posFields = document.getElementById('pos_fields')
+        const pos1Input = document.getElementById('data_pos1')
+        const pos2Input = document.getElementById('data_pos2')
+        
+        if (select.value === 'sim') {
+            posFields.classList.remove('hidden')
+            pos1Input.disabled = false
+            pos2Input.disabled = false
+            pos1Input.required = true
+        } else {
+            posFields.classList.add('hidden')
+            pos1Input.required = false
+            pos1Input.disabled = true
+            pos2Input.disabled = true
+            pos1Input.value = ''
+            pos2Input.value = ''
+        }
+    }
+
+    // Inicializa estados corretamente ao carregar
+    toggleTravamentoFields()
+    togglePosFields()
+
+    // INTERCEPTAR O ENVIO DO FORMULÁRIO E CHAMAR A API
+    document.getElementById('calcForm').addEventListener('submit', async function(event) {
+        event.preventDefault()
+
+        const btnSubmit = document.getElementById('btnSubmit')
+        const resultContainer = document.getElementById('resultado_container')
+        const tabelaCorpo = document.getElementById('tabela_corpo')
+
+        btnSubmit.disabled = true
+        btnSubmit.innerText = "Calculando..."
+
+        const formData = new FormData(this)
+        const dadosParaEnviar = Object.fromEntries(formData.entries())
+
+        try {
+            //const response = await fetch('http://127.0.0.1:5000/api/v1/diferenca_salarial', {
+            const response = await fetch('https://calculadorampmg.onrender.com/api/v1/diferenca_salarial', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(dadosParaEnviar)
+            });
+
+            if (!response.ok) {
+                const erroServidor = await response.json()
+                throw new Error(erroServidor.title || 'Erro ao processar a simulação.')
+            }
+            const resposta_servidor = await response.json()
+            const listaDeListas = resposta_servidor.dados
+            const trab = resposta_servidor.trab
+            
+            const agora = new Date();
+            document.getElementById('resumo_data_emissao').textContent = 
+                `Simulado em ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}`;
+
+            const itensResumo = [
+            { label: 'MAMP', valor: `${trab.mamp}` },
+            { label: 'Jornada', valor: `${trab.jornada}h` },
+            { label: 'Ingresso no Órgão', valor: `${trab.ingresso}`},
+            { label: 'Padrão Travado:', valor: `${trab.padrao}` },
+            //{ label: 'Edital de Travamento', valor: `${anomes_promo}` },
+            { label: 'Tempo Travado (até hoje)', valor: `${trab.tempo_promo}`}
+        ];
+
+        const gridContainer = document.getElementById('resumo_grid_conteudo');
+        gridContainer.innerHTML = itensResumo.map(item => `
+            <div class="resumo-item ${item.destaque ? 'destaque-travamento' : ''} ${item.fullWidth ? 'full-width' : ''}">
+                <span class="resumo-label">${item.label}</span>
+                <span class="resumo-value">${item.valor}</span>
+            </div>
+        `).join('');
+            tabelaCorpo.innerHTML = '' 
+
+            listaDeListas.forEach(linhaDaApi => {
+                const tr = document.createElement('tr')
+                linhaDaApi.forEach(celula => {
+                    const td = document.createElement('td')
+                    td.textContent = celula
+                    tr.appendChild(td)
+                });
+                tabelaCorpo.appendChild(tr)
+            });
+
+            resultContainer.classList.remove('hidden')
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+        } catch (error) {
+            console.error(error)
+            alert(error.message)
+        } finally {
+            btnSubmit.disabled = false
+            btnSubmit.innerText = "Simular Impacto Financeiro"
+        }
+    })
+</script>
+
+</body>
+</html>
